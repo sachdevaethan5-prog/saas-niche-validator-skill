@@ -1,0 +1,24 @@
+{
+  "slug": "<niche-slug, also the folder name under research/niches/>",
+  "name": "<buyer + pain in plain words>",
+  "since": "<YYYY-MM, when the pain could first appear>",
+  "keywords": [
+    "<phrase buyers use>",
+    "<\\bACRONYM\\b as a regex>"
+  ],
+  "exclude": [
+    "<phrase that marks an off-topic match>"
+  ],
+  "subreddits": [
+    "<subreddit where buyers talk, archived ones first>"
+  ],
+  "hn_queries": [
+    "\"<exact phrase>\""
+  ],
+  "competitors": [
+    "<every product named in the competitor teardown>",
+    "Excel",
+    "ChatGPT"
+  ],
+  "max_quotes": 40
+}
