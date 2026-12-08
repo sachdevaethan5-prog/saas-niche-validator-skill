@@ -3,7 +3,7 @@ name: "saas-niche-validator"
 description: "Use when someone wants to find a SaaS or software niche, check whether a startup or micro-SaaS idea is worth building, research a niche's pain points and competitors, or plan how to build up and sell a niche product. Also use for questions like \"is this a good SaaS idea\", \"what should I build\", \"who already does this\", or \"how would I get my first customers\". Runs the idea through staged research with parallel agents, scoring with kill gates, a red team and a final dossier, backed by researched benchmarks on demand, competition, pricing, growth, cost and risk."
 metadata:
   author: "Ethan Sachdeva"
-  version: "1.1.1"
+  version: "1.2.0"
 ---
 
 # SaaS Niche Validator
@@ -17,13 +17,22 @@ Judge a niche the way an expert who has checked the numbers would: real buyer vo
 | **Quick check** | The user wants a fast opinion on one idea | Stages 0 to 2 and 6 inline, no agents. Say plainly which gates were checked from desk evidence only |
 | **Full run** | The user wants extensive research, a niche to build, or "find me a niche" | Every stage, with parallel background agents |
 
+## Agent Setup (full run)
+
+Every research job in stages 2, 4, 5 and 6 runs as one **lead** on Sonnet that sends out **scouts** on Haiku and filters what they bring back. The main agent only ever reads a lead's filtered file.
+
+- **Lead (Sonnet).** Gets the [niche agent brief](assets/niche-agent-brief.md) part A. Splits its job into narrow questions, sends two to six scouts at a time, then filters: keeps a fact only with a URL and a date, opens the page itself to confirm every quote word for word and every number a verdict could rest on, drops duplicates and off-topic rows, labels secondary-only facts (U), and sends new scouts after gaps or after evidence against. It writes the job's file and nothing else.
+- **Scout (Haiku).** Gets part B of the same brief. One question, one source family, raw rows back. Scouts never judge, score or summarise.
+- In Claude Code, set the model on the Agent tool: `model: "sonnet"` for leads, `model: "haiku"` for scouts. A lead needs the Agent tool to spawn scouts. If the harness cannot nest agents, the main agent sends the scouts and gives their raw output to a Sonnet lead to filter.
+- The main agent, not a lead, does the audit judgment in stage 5, the scoring in stage 7 and the verdict.
+
 ## Stages
 
 0. **Founder profile.** Fill the [founder profile](assets/founder-profile.md) by asking the user: hours a week, cash budget, deadline, industries they know, people they can reach, what is off limits. Every gate and every brief depends on it. Ask before stage 3.
 1. **Past verdicts.** Read [past verdicts](references/past-verdicts.md). If the niche was judged already, start from that verdict and its "what would reopen it" line instead of redoing the work.
 2. **Candidates.** Given an idea, restate it as buyer, pain, current spend. Asked to find niches, run two candidate agents from opposite directions: one mining pain (forums, issue trackers, community threads), one following money already spent (low-star reviews of paid tools, paid gigs, sold templates, regulation deadlines). Route method choice through [discovery](references/discovery.md) and source choice through [data sources](references/data-sources.md). Score every candidate with the sell-now score.
 3. **Desk gates.** Run each candidate through the kill gates in [scoring](references/scoring.md). Keep two to four finalists.
-4. **Deep dives.** Per finalist, background agents briefed with the [niche agent brief](assets/niche-agent-brief.md) and the founder profile: pain points (coded and counted, quotes with permalinks, starting from a [pain mining](references/pain-mining.md) run with a filled [niche config](assets/niche-config.json) when the mining tool is available), competitor teardown (every company, pricing from its own page, what users praise and hate), and where needed reachable buyer counts, platform and terms facts, and compliance cost from [build and risk](references/build-and-risk.md).
+4. **Deep dives.** Per finalist, one Sonnet lead per job, briefed with the [niche agent brief](assets/niche-agent-brief.md) and the founder profile: pain points (coded and counted, quotes with permalinks, starting from a [pain mining](references/pain-mining.md) run with a filled [niche config](assets/niche-config.json) when the mining tool is available), competitor teardown (every company, pricing from its own page, what users praise and hate), and where needed reachable buyer counts, platform and terms facts, and compliance cost from [build and risk](references/build-and-risk.md).
 5. **Audit.** One agent reads every file for contradictions, decision-relevant unverified claims and gaps, then writes the follow-up briefs. Run them. Repeat until an audit finds nothing that would change the verdict.
 6. **Red team.** One agent per finalist works through [red team](references/red-team.md): argue it fails, steelman a narrower version, then judge.
 7. **Score and verdict.** Apply [scoring](references/scoring.md) in full: gates, weighted criteria with evidence caps, defensibility cap, financial screens from [benchmarks](references/benchmarks.md), sell-now ranking. A verdict of "build" needs a real commitment (pre-order, deposit, signed letter). Desk evidence alone tops out at "validate further".
