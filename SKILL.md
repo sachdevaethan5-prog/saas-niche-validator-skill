@@ -3,7 +3,7 @@ name: "saas-niche-validator"
 description: "Use when someone wants to find a SaaS or software niche, check whether a startup or micro-SaaS idea is worth building, research a niche's pain points and competitors, or plan how to build up and sell a niche product. Also use for questions like \"is this a good SaaS idea\", \"what should I build\", \"who already does this\", or \"how would I get my first customers\". Runs the idea through staged research with parallel agents, scoring with kill gates, a red team and a final dossier, backed by researched benchmarks on demand, competition, pricing, growth, cost and risk."
 metadata:
   author: "Ethan Sachdeva"
-  version: "1.2.0"
+  version: "1.2.1"
 ---
 
 # SaaS Niche Validator
@@ -21,7 +21,7 @@ Judge a niche the way an expert who has checked the numbers would: real buyer vo
 
 Every research job in stages 2, 4, 5 and 6 runs as one **lead** on Sonnet that sends out **scouts** on Haiku and filters what they bring back. The main agent only ever reads a lead's filtered file.
 
-- **Lead (Sonnet).** Gets the [niche agent brief](assets/niche-agent-brief.md) part A. Splits its job into narrow questions, sends two to six scouts at a time, then filters: keeps a fact only with a URL and a date, opens the page itself to confirm every quote word for word and every number a verdict could rest on, drops duplicates and off-topic rows, labels secondary-only facts (U), and sends new scouts after gaps or after evidence against. It writes the job's file and nothing else.
+- **Lead (Sonnet).** Gets the [niche agent brief](assets/niche-agent-brief.md) part A. Splits its job into narrow questions, sends two to six scouts at a time, then filters: keeps a fact only with a URL and a date, opens the page itself to confirm every quote word for word and every number a verdict could rest on, drops duplicates and off-topic rows, labels secondary-only facts (U), and sends new scouts after gaps or after evidence against. It writes the job's file, then reports back to the main session with the headline and top items. Scouts report only to their lead, never to the main session.
 - **Scout (Haiku).** Gets part B of the same brief. One question, one source family, raw rows back. Scouts never judge, score or summarise.
 - In Claude Code, set the model on the Agent tool: `model: "sonnet"` for leads, `model: "haiku"` for scouts. A lead needs the Agent tool to spawn scouts. If the harness cannot nest agents, the main agent sends the scouts and gives their raw output to a Sonnet lead to filter.
 - The main agent, not a lead, does the audit judgment in stage 5, the scoring in stage 7 and the verdict.
